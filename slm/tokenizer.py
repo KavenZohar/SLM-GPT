@@ -1,0 +1,53 @@
+from tokenizers import Tokenizer
+from tokenizers.models import BPE
+from tokenizers.trainers import BpeTrainer
+from tokenizers.pre_tokenizers import ByteLevel
+from tokenizers.decoders import ByteLevel as ByteLevelDecoder
+
+SPECIAL_TOKENS = [
+    "<[BOS]>",
+    "<[EOS]>",
+    "<[EOT]>",
+    "<[SYSTEM]>",
+    "<[USER]>",
+    "<[ASSISTANT]>"
+]
+
+def text_iterator(dataset):
+    for index, sample in enumerate(dataset):
+        if index >= 200000:
+            break
+
+        text = sample.get("text", "")
+
+        if text:
+            yield text
+
+class CreateToken:
+    def __init__(self, output_path="tokenizer.json"):
+        self.path = output_path
+        
+        self.tokenizer = Tokenizer(BPE())
+        self.tokenizer.pre_tokenizer = ByteLevel(
+            add_prefix_space=False
+        )
+
+        self.tokenizer.decoder = ByteLevelDecoder()
+        self.trainer = BpeTrainer(
+            vocab_size=32000,
+            min_frequency=4,
+            initial_alphabet=ByteLevel.alphabet(),
+            special_tokens=SPECIAL_TOKENS
+        )
+        
+    def train(self, dataset, files = None):
+        print("The tokenizer is starting training")
+        
+        if files is not None:
+            self.tokenizer.train(files = files, trainer=self.trainer)
+        else:
+            self.tokenizer.train_from_iterator(text_iterator(dataset), trainer=self.trainer)
+
+        self.tokenizer.save(self.path)
+
+        print("Done!")
