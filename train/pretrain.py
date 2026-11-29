@@ -1,4 +1,5 @@
 import os
+import csv
 import json
 import argparse
 import torch
@@ -7,11 +8,11 @@ from slm.gpt import GPT
 from slm.dataset import get_pretrain_dataset
 from slm.tokenizer import LoadTokenizerFromFile
 
-BLOCK_SIZE_DEFAULT = 256
-EMBED_DIM_DEFAULT = 128
-NUM_HEADS_DEFAULT = 4
-NUM_LAYERS_DEFAULT = 4
-FFN_MULTIPLIER_DEFAULT = 4
+BLOCK_SIZE_DEFAULT = 512
+EMBED_DIM_DEFAULT = 384
+NUM_HEADS_DEFAULT = 6
+NUM_LAYERS_DEFAULT = 6
+FFN_MULTIPLIER_DEFAULT = 8
 
 DEVICE = torch.device(
     "cuda" if torch.cuda.is_available() else "cpu"
@@ -123,8 +124,22 @@ Num layers: {args.num_layers}
 
 print("### Check cache...")
 
+os.makedirs("logs", exist_ok=True)
 os.makedirs("checkpoint", exist_ok=True)
 os.makedirs(".slm_cache", exist_ok=True)
+
+metrics_path = os.path.join("logs", "metrics.csv")
+log_file = open(metrics_path, "a", newline="")
+writer = csv.writer(log_file)
+
+if os.path.getsize(metrics_path) == 0:
+    writer.writerow([
+        "step",
+        "train_loss",
+        "val_loss",
+        "learning_rate"
+    ])
+
 
 CHECKPOINT_PATH = os.path.join("checkpoint", "train.pt")
 CACHE_PATH = os.path.join(".slm_cache", "cache.json")
@@ -214,7 +229,7 @@ while True:
    if epoch >= num_epochs:
         break
 
-   for x, y, dataset_state in get_epoch_batches(dataset, tokenizer=tokenizer, batch_size=64, block_size=CONFIG["block_size"], state=state):
+   for x, y, dataset_state in get_epoch_batches(dataset, tokenizer=tokenizer, batch_size=16, block_size=CONFIG["block_size"], state=state):
 
        logits = model(x)
 
@@ -235,7 +250,7 @@ while True:
            model.eval()
         
            with torch.no_grad():
-               val_x, val_y = get_val_batch(VAL_DATA_IDS, CONFIG["block_size"], batch_size=64)
+               val_x, val_y = get_val_batch(VAL_DATA_IDS, CONFIG["block_size"], batch_size=16)
                val_logits = model(val_x)
     
                val_loss = F.cross_entropy(
@@ -244,6 +259,15 @@ while True:
                )
                
                VAL_LOSS_VALUE = val_loss.item()
+               
+           writer.writerow([
+                step,
+                loss.item(),
+                val_loss.item(),
+                optimizer.param_groups[0]["lr"]
+           ])
+
+           log_file.flush()
            
            #Training
            model.train()
@@ -301,5 +325,7 @@ torch.save(
     },
     os.path.join("checkpoint", "SLM.pt"),
 )
+
+log_file.close()
 
 print("Done!")

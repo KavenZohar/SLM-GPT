@@ -4,6 +4,7 @@ __pycache__/
 *$py.class
 
 # AI
+logs/
 checkpoint/
 .slm_cache/
 
