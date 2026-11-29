@@ -5,6 +5,7 @@ __pycache__/
 
 # AI
 checkpoint/
+.slm_cache/
 
 # C extensions
 *.so

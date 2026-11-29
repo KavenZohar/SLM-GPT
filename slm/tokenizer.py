@@ -51,3 +51,26 @@ class CreateToken:
         self.tokenizer.save(self.path)
 
         print("Done!")
+        
+        
+class LoadTokenizerFromFile:
+    def __init__(self, file):
+        self.tokenizer = Tokenizer.from_file(file)
+
+    def encode(self, text):
+        return self.tokenizer.encode(text).ids
+        
+    def decode(self, ids):
+        return self.tokenizer.decode(ids)
+        
+    def get_bos_id(self):
+        return self.tokenizer.token_to_id(SPECIAL_TOKENS[0])
+    
+    def get_eos_id(self):
+        return self.tokenizer.token_to_id(SPECIAL_TOKENS[1])
+        
+    def get_eot_id(self):
+        return self.tokenizer.token_to_id(SPECIAL_TOKENS[2])
+        
+    def get_vocab_size(self):
+        return self.tokenizer.get_vocab_size()

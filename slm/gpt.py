@@ -4,14 +4,14 @@ import torch.nn.functional as F
 from slm.transformer import TransformerBlock
 
 class GPT(nn.Module):
-    def __init__(self, vocab_size, block_size, embed_dim=128, num_heads=4, num_layers=4):
+    def __init__(self, vocab_size, block_size, embed_dim=128, num_heads=4, num_layers=4, ffn_multiplier=4):
         super().__init__()
 
         self.block_size = block_size
         self.token_embedding = nn.Embedding(vocab_size, embed_dim)
         self.position_embedding = nn.Embedding(block_size, embed_dim)
         self.blocks = nn.ModuleList([
-            TransformerBlock(embed_dim, num_heads, block_size)
+            TransformerBlock(embed_dim, num_heads, block_size, ffn_multiplier=ffn_multiplier)
             for _ in range(num_layers)
         ])
         self.final_norm = nn.LayerNorm(embed_dim)

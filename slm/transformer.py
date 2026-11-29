@@ -52,7 +52,7 @@ class MultiHeadAttention(nn.Module):
             q,
             k,
             v,
-            dropout_p=self.attn_dropout if self.training else 0.0,
+            dropout_p=self.attn_dropout.p if self.training else 0.0,
             is_causal=(past_kv is None)
         )
 
