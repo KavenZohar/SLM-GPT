@@ -75,6 +75,25 @@ def get_epoch_batches(dataset, tokenizer, block_size, batch_size=16, state=None)
         )
 
 
+def get_val_batch(data_ids, block_size, batch_size=16):
+    
+    ix = torch.randint(
+        len(data_ids) - block_size,
+        (batch_size,),
+        device=data_ids.device
+    )
+
+    x = torch.stack([
+        data_ids[i:i + block_size] for i in ix
+    ])
+
+    y = torch.stack([
+        data_ids[i + 1:i + block_size + 1] for i in ix
+    ])
+
+    return x.to(DEVICE), y.to(DEVICE)
+
+
 parser = argparse.ArgumentParser()
 
 parser.add_argument("-bs", "--block-size", type=int, default=BLOCK_SIZE_DEFAULT)
@@ -149,7 +168,8 @@ if CHECKPOINT is not None:
     
 optimizer = torch.optim.AdamW(
     model.parameters(),
-    lr=0.001
+    lr=0.001,
+    fused=True
 )
 
 scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -165,9 +185,21 @@ if CHECKPOINT is not None:
 
 
 print("### Loading dataset...")
+VAL_DATA_IDS = []
+index = 0
+for sample in get_pretrain_dataset(is_train=False):
+  print(f"\rVal data loading: {index} sample", end="", flush=True)
+  if index > 20000:
+    break
+  text = sample.get("text", "")
+  VAL_DATA_IDS += [tokenizer.get_bos_id()] + tokenizer.encode(text) + [tokenizer.get_eos_id()]
+  index += 1
+  
+VAL_DATA_IDS = torch.tensor(VAL_DATA_IDS, dtype=torch.long, device=DEVICE)
+
 dataset = get_pretrain_dataset()
 
-print("### Starting traing...")
+print("\n### Starting traing...")
 model.train()
 
 num_epochs = CHECKPOINT["num_epochs"] if CHECKPOINT is not None else args.epochs
@@ -175,12 +207,14 @@ step = CHECKPOINT["step"] if CHECKPOINT is not None else 0
 epoch = CHECKPOINT["epoch"] if CHECKPOINT is not None else 0
 state = CHECKPOINT["dataset_state"] if CHECKPOINT else None
 
+VAL_LOSS_VALUE = 0.0
+
 while True:
     
    if epoch >= num_epochs:
         break
 
-   for x, y, dataset_state in get_epoch_batches(dataset, tokenizer=tokenizer, block_size=CONFIG["block_size"], state=state):
+   for x, y, dataset_state in get_epoch_batches(dataset, tokenizer=tokenizer, batch_size=64, block_size=CONFIG["block_size"], state=state):
 
        logits = model(x)
 
@@ -189,18 +223,38 @@ while True:
            y.reshape(-1)
        )
 
-       optimizer.zero_grad()
+       optimizer.zero_grad(set_to_none=True)
        loss.backward()
        optimizer.step()
-
+       scheduler.step()
+       
        step += 1
-       last_loss = loss.item()
+       
+       if step % 50 == 0:
+           # Validation
+           model.eval()
+        
+           with torch.no_grad():
+               val_x, val_y = get_val_batch(VAL_DATA_IDS, CONFIG["block_size"], batch_size=64)
+               val_logits = model(val_x)
+    
+               val_loss = F.cross_entropy(
+                   val_logits.reshape(-1, VOCAB_SIZE),
+                   val_y.reshape(-1),
+               )
+               
+               VAL_LOSS_VALUE = val_loss.item()
+           
+           #Training
+           model.train()
 
        print(
-           f"\rEpoch: {epoch} | Step: {step} | Loss: {loss.item():.4f}",
-           end="",
-           flush=True
-       )
+            f"\rEpoch: {epoch} | Step: {step} | "
+            f"Train Loss: {loss.item():.4f} | "
+            f"Val Loss: {VAL_LOSS_VALUE:.4f}",
+            end="",
+            flush=True
+        )
 
        if step % 500 == 0:
            train_name = f"train_{step}.pt"
