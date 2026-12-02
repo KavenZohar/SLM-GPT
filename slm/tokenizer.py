@@ -13,6 +13,7 @@ SPECIAL_TOKENS = [
     "<[ASSISTANT]>"
 ]
 
+
 def text_iterator(dataset):
     for index, sample in enumerate(dataset):
         if index >= 200000:
@@ -22,6 +23,7 @@ def text_iterator(dataset):
 
         if text:
             yield text
+
 
 class CreateToken:
     def __init__(self, output_path="tokenizer.json"):

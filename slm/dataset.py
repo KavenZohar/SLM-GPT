@@ -2,8 +2,8 @@ import torch
 from torch.utils.data import Dataset
 from datasets import load_dataset
 
-def get_pretrain_dataset(is_train=True):
 
+def get_pretrain_dataset(is_train=True):
    train_data = [
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet",
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0001.parquet",
@@ -11,7 +11,11 @@ def get_pretrain_dataset(is_train=True):
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0003.parquet",
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0004.parquet",
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0005.parquet",
-      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0006.parquet"
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0006.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0007.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0008.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0009.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0010.parquet"
    ]
 
    val_data = [
@@ -27,8 +31,8 @@ def get_pretrain_dataset(is_train=True):
       streaming=True
    )
 
-def get_sft_dataset():
 
+def get_sft_dataset():
    train_data = "https://huggingface.co/datasets/Phuc-HugigFace/Vietnamese-SFT-Corpus-V2/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
 
    return load_dataset(

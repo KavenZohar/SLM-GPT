@@ -12,6 +12,7 @@ from slm.dataset import get_pretrain_dataset
 from slm.tokenizer import LoadTokenizerFromFile
 from common.progress import print_progress_bar
 
+
 BLOCK_SIZE_DEFAULT = 512
 EMBED_DIM_DEFAULT = 384
 NUM_HEADS_DEFAULT = 6
@@ -134,7 +135,6 @@ def get_val_batch(data_ids, block_size, batch_size=16):
     x = torch.stack([
         data_ids[i:i + block_size] for i in ix
     ])
-
     y = torch.stack([
         data_ids[i + 1:i + block_size + 1] for i in ix
     ])
@@ -160,7 +160,7 @@ def get_val_samples(num_samples, tokenizer):
     
 def init_working_dir(working_dir):
     logs_dir = os.path.join(working_dir, "logs")
-    checkpoint_dir = os.path.join(working_dir, "chackpoint")
+    checkpoint_dir = os.path.join(working_dir, "checkpoint")
     cache_dir = os.path.join(working_dir, ".slm_cache")
     
     os.makedirs(logs_dir, exist_ok=True)
@@ -210,13 +210,10 @@ def run(args):
     tokenizer = LoadTokenizerFromFile(args.tokenizer_file)
     vocab_size = tokenizer.get_vocab_size()
     
-    
     print("=> Check working SLM ...", end="")
     
-    metrics_path, checkpoint_path, cache_path = init_working_dir(args.working_dir)
-            
+    metrics_path, checkpoint_path, cache_path = init_working_dir(args.working_dir)    
     checkpoint_path = check_next_checkpoint(cache_path, args.working_dir, checkpoint_path)
-    
     
     config = {
         "vocab_size": vocab_size,
@@ -225,8 +222,7 @@ def run(args):
         "num_heads": args.num_heads,
         "num_layers": args.num_layers,
         "ffn_multiplier": args.ffn_multiplier
-    }
-    
+    } 
     
     checkpoint = None
     state = None
@@ -238,7 +234,6 @@ def run(args):
         )
         
         config = checkpoint["config"]
-    
     
     if checkpoint is not None:
         state = checkpoint["state"]
@@ -261,12 +256,8 @@ def run(args):
         num_epochs = args.epochs
         batch_size = args.batch_size
     
-    
     total_steps = num_epochs * steps_per_epoch
-    
-    
     metrics_file, metrics_writer = check_metrics(metrics_path, state)
-    
     
     print(f"""\r\
 +-------------------------------+
@@ -284,8 +275,7 @@ def run(args):
  Total epochs  : {num_epochs}
  Total steps   : {total_steps}
 +-------------------------------+""")
-    
-    
+       
     print("=> Creating GPT ...")
         
     model = GPT(**config)
@@ -299,7 +289,6 @@ def run(args):
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
 
-
     print("=> Dataset loading ...")
     
     val_data_ids = get_val_samples(args.num_val_samples, tokenizer)
@@ -307,29 +296,23 @@ def run(args):
     
     dataset = get_pretrain_dataset()
     
-    
     print("=> Starting traing ...")
     model.train()
-    
     
     step = state["step"] if state is not None else 0
     epoch = state["epoch"] if state is not None else 0
     dataset_state = state["dataset_state"] if state is not None else None
     
     train_loss_value = 0.0
-    val_loss_value = 0.0
-    
+    val_loss_value = 0.0  
     
     # Let’s start training
-    while True:
-        
+    while True:      
         if epoch >= num_epochs:
             break
     
         for x, y, data_state in get_epoch_batches(dataset, tokenizer=tokenizer, batch_size=batch_size, block_size=config["block_size"], state=dataset_state):
-    
             logits = model(x)
-    
             loss = F.cross_entropy(
                 logits.reshape(-1, config["vocab_size"]),
                 y.reshape(-1)
@@ -343,14 +326,12 @@ def run(args):
             optimizer.step()
             scheduler.step()
             
-            train_loss_value = loss.item()
-           
+            train_loss_value = loss.item()          
             step += 1
            
             if step % 50 == 0:
                 # Validation
-                model.eval()
-            
+                model.eval()          
                 with torch.no_grad():
                     val_x, val_y = get_val_batch(val_data_ids, config["block_size"], batch_size=batch_size)
                     val_logits = model(val_x)
@@ -369,8 +350,7 @@ def run(args):
                     optimizer.param_groups[0]["lr"]
                 ])
                 
-                metrics_file.flush()
-                
+                metrics_file.flush()               
                 #Training
                 model.train()
     
@@ -415,11 +395,9 @@ def run(args):
                         indent=4,
                         ensure_ascii=False
                 )
-                   
                 
         epoch += 1
         dataset_state = None
-    
     
     torch.save(
         {
@@ -483,6 +461,5 @@ if __name__ == "__main__":
     assert args.epochs > 0
     assert args.num_val_samples >= 10
     assert args.batch_size > 1
-    
    
     run(args)
