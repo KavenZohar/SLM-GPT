@@ -15,7 +15,17 @@ def get_pretrain_dataset(is_train=True):
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0007.parquet",
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0008.parquet",
       "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0009.parquet",
-      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0010.parquet"
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0010.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0011.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0012.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0013.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0014.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0015.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0016.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0017.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0018.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0019.parquet",
+      "https://huggingface.co/datasets/VTSNLP/vietnamese_curated_dataset/resolve/refs%2Fconvert%2Fparquet/default/train/0020.parquet",
    ]
 
    val_data = [

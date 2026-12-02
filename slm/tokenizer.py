@@ -16,7 +16,7 @@ SPECIAL_TOKENS = [
 
 def text_iterator(dataset):
     for index, sample in enumerate(dataset):
-        if index >= 200000:
+        if index > 400000:
             break
 
         text = sample.get("text", "")
@@ -36,8 +36,8 @@ class CreateToken:
 
         self.tokenizer.decoder = ByteLevelDecoder()
         self.trainer = BpeTrainer(
-            vocab_size=32000,
-            min_frequency=4,
+            vocab_size=38624,
+            min_frequency=2,
             initial_alphabet=ByteLevel.alphabet(),
             special_tokens=SPECIAL_TOKENS
         )
