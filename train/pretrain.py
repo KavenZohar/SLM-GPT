@@ -175,7 +175,13 @@ def init_working_dir(working_dir):
     
     
 def check_metrics(metrics_path, state):
-    log_file = open(metrics_path, "a", newline="")
+    if os.path.exists(metrics_path) and state is not None:
+        step = state["step"]
+        df = pd.read_csv(metrics_path)
+        df = df[df["step"] <= step]
+        df.to_csv(metrics_path, index=False)
+    
+    log_file = open(metrics_path, "a", newline="", encoding="utf-8")
     writer = csv.writer(log_file)
     
     if os.path.getsize(metrics_path) == 0:
@@ -185,12 +191,6 @@ def check_metrics(metrics_path, state):
             "val_loss",
             "learning_rate"
         ])
-        
-    if os.path.exists(metrics_path) and state is not None:
-        step = state["step"]
-        df = pd.read_csv(metrics_path)
-        df = df[df["step"] <= step]
-        df.to_csv(metrics_path, index=False)
         
     return log_file, writer
     
@@ -349,8 +349,9 @@ def run(args):
                     val_loss.item(),
                     optimizer.param_groups[0]["lr"]
                 ])
-                
-                metrics_file.flush()               
+  
+                metrics_file.flush()
+                os.fsync(metrics_file.fileno())
                 #Training
                 model.train()
     
