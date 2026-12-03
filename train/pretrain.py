@@ -20,7 +20,7 @@ NUM_LAYERS_DEFAULT = 8
 FFN_MULTIPLIER_DEFAULT = 4
 
 NUM_VAL_SAMPLES_DEFAULT = 20000
-BATCH_SIZE_DEFAULT = 8
+BATCH_SIZE_DEFAULT = 16
 
 DEVICE = torch.device( "cuda" if torch.cuda.is_available() else "cpu" )
 
@@ -296,7 +296,7 @@ def run(args):
 
     dataset = get_pretrain_dataset()
 
-    print("=> Starting traing ...")
+    print("=> Starting training ...")
     model.train()
 
     step = state["step"] if state is not None else 0
